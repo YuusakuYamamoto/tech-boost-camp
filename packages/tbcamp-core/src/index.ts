@@ -22,3 +22,13 @@ export interface AnswerResult {
   correctChoiceId: number;
   explanation: string;
 }
+
+/** 問題のカテゴリ。トップページの一覧に使う */
+export interface CategorySummary {
+  slug: string;
+  /** 見出しにまとめる単位。例: 'OCI', '麻雀' */
+  track: string;
+  name: string;
+  description: string;
+  questionCount: number;
+}

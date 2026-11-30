@@ -9,13 +9,31 @@ datasource db {
   provider = "postgresql"
 }
 
+model Category {
+  id          Int        @id @default(autoincrement())
+  // URL に使う識別子。例: mahjong-waits
+  slug        String     @unique
+  // トップページで見出しにまとめる単位。例: OCI, 麻雀
+  track       String
+  name        String
+  description String
+  // 一覧での表示順
+  position    Int
+  questions   Question[]
+
+  @@map("categories")
+}
+
 model Question {
   id          Int      @id @default(autoincrement())
+  categoryId  Int      @map("category_id")
   body        String
   explanation String
   createdAt   DateTime @default(now()) @map("created_at")
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   choices     Choice[]
 
+  @@index([categoryId])
   @@map("questions")
 }
 
