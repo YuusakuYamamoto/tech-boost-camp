@@ -1,7 +1,7 @@
 import type { SeedCategory } from './types.js';
 
 // 麻雀の学習用の問題。すべて自作。
-// 手牌を使う問題と点数の問題には check を付け、pnpm check:mahjong で正解を機械的に検証する。
+// 手牌を使う問題と点数の問題には check を付け、pnpm check:seed で正解を機械的に検証する。
 // ルールは一般的なリーチ麻雀（喰いタンあり、切り上げ満貫なし）を前提にする。
 
 export const mahjongEfficiency: SeedCategory = {
@@ -37,7 +37,7 @@ export const mahjongEfficiency: SeedCategory = {
     {
       body: '一向聴で、塔子が 1 つ多い。[[23m46789p34579s55z]] から何を切る？',
       explanation:
-        '面子候補は [[23m]]（両面）・[[46p]]（嵌張）・[[79s]]（嵌張）の 3 つで、面子 2 つと雀頭 [[55z]] を合わせると 1 つ余る。両面は 2 種 8 枚、嵌張は 1 種 4 枚を受け入れるため、外すのは嵌張。[[9s]] を切ると [[1m]][[4m]][[5p]] の 12 枚で聴牌する。両面の [[23m]] を崩すと 8 枚に減る。',
+        '面子候補は [[23m]]（両面）・[[46p]]（嵌張）・[[79s]]（嵌張）の 3 つで、面子 2 つと雀頭 [[55z]] を合わせると 1 つ余る。両面は 2 種 8 枚、嵌張は 1 種 4 枚を受け入れるため、外すのは嵌張。[[9s]] を切ると [[1m]][[4m]][[5p]] の 12 枚で聴牌する。嵌張のどちらを外しても枚数は同じで、[[7s]] や [[4p]][[6p]] を切っても 12 枚になる。両面の [[23m]] を崩すと 8 枚に減る。',
       choices: [
         { body: '[[9s]]', isCorrect: true },
         { body: '[[2m]]', isCorrect: false },
@@ -81,6 +81,102 @@ export const mahjongEfficiency: SeedCategory = {
         { body: '[[2m]]', isCorrect: false },
       ],
       check: { type: 'discard', hand: '2349m567p4566778s', answer: '9m' },
+    },
+    {
+      body: '東場・西家。[[568m2334p4789s112z]] から何を切る？',
+      explanation:
+        '二向聴。[[2z]]（南）は東場の西家にとって役のない字牌で、同じ牌が重ならない限り面子にならない。[[2334p]] は [[234p]] に [[3p]] がくっついた形で、[[1p]] から [[5p]] のどれを引いても形が良くなる。[[4s]] も [[789s]] とは別に、[[2s]] から [[6s]] を引けば面子候補になる。[[2z]] を切ると向聴数を進める牌が 62 枚あり、[[3p]] 切り（49 枚）や [[8m]] 切り（48 枚）より多い。',
+      choices: [
+        { body: '[[2z]]', isCorrect: true },
+        { body: '[[3p]]', isCorrect: false },
+        { body: '[[8m]]', isCorrect: false },
+        { body: '[[4s]]', isCorrect: false },
+      ],
+      check: { type: 'discard', hand: '568m2334p4789s112z', answer: '2z' },
+    },
+    {
+      body: '東家の 3 巡目。[[178m3456p23466s45z]] から何を切る？',
+      explanation:
+        '[[3456p]] のような 4 枚の連続形は、[[345p]]+[[6p]] とも [[3p]]+[[456p]] とも見られ、[[1p]] から [[8p]] まで幅広く受け入れる。[[3p]] や [[6p]] を切ってこの形を崩すと、受け入れは 27 枚まで落ちる。浮いている牌は [[1m]][[4z]][[5z]] で、字牌は重ならない限り使えない。[[4z]] と [[5z]] はどちらを切っても 52 枚だが、[[5z]]（白）は重なれば役牌になるため [[4z]]（北）から切る。[[1m]] を切ると 44 枚。',
+      choices: [
+        { body: '[[4z]]', isCorrect: true },
+        { body: '[[1m]]', isCorrect: false },
+        { body: '[[3p]]', isCorrect: false },
+        { body: '[[8m]]', isCorrect: false },
+      ],
+      check: { type: 'discard', hand: '178m3456p23466s45z', answer: '4z' },
+    },
+    {
+      body: '七対子を狙っている。[[1199m3355p779s246z]] から何を切る？',
+      explanation:
+        '七対子は対子を 7 組作る役で、今は 5 組あるので一向聴。対子を崩すと二向聴に後退するため、切るのは孤立牌の [[9s]][[2z]][[4z]][[6z]] のどれか。どれを切っても、残りの孤立牌 3 種（9 枚）のどれかが重なれば聴牌する。',
+      choices: [
+        { body: '[[2z]]', isCorrect: true },
+        { body: '[[1m]]', isCorrect: false },
+        { body: '[[3p]]', isCorrect: false },
+        { body: '[[7s]]', isCorrect: false },
+      ],
+      check: { type: 'discard', hand: '1199m3355p779s246z', answer: '2z' },
+    },
+    {
+      body: '一向聴。[[23567m559p23488s5z]] から何を切る？',
+      explanation:
+        '対子が [[55p]] と [[88s]] の 2 組あり、どちらかが雀頭、もう一方は刻子になれば面子になる。聴牌に必要なのは、[[23m]] の両面が埋まるか、対子のどちらかが刻子になること。孤立牌の [[9p]] か [[5z]] を切れば、[[1m]][[4m]][[5p]][[8s]] の 12 枚で聴牌する。[[5z]]（白）は重なれば役牌になるため、ここでは [[9p]] から切る。対子や両面を崩すと二向聴に後退する。',
+      choices: [
+        { body: '[[9p]]', isCorrect: true },
+        { body: '[[5p]]', isCorrect: false },
+        { body: '[[8s]]', isCorrect: false },
+        { body: '[[2m]]', isCorrect: false },
+      ],
+      check: { type: 'discard', hand: '23567m559p23488s5z', answer: '9p' },
+    },
+    {
+      body: '聴牌に取れる打牌がいくつかある。[[234m567p455678s11z]] から、待ちが最も広くなるのは何切り？',
+      explanation:
+        '[[5s]] を切ると [[45678s]] が残り、[[3s]][[6s]][[9s]] の三面張で 11 枚。[[8s]] を切ると [[45s]] の両面で [[3s]][[6s]] の 7 枚、[[4s]] を切ると [[55s]] と [[11z]] のシャンポン待ちで 4 枚。[[1z]] を切ると雀頭がなくなり、聴牌しない。',
+      choices: [
+        { body: '[[5s]]', isCorrect: true },
+        { body: '[[8s]]', isCorrect: false },
+        { body: '[[4s]]', isCorrect: false },
+        { body: '[[1z]]', isCorrect: false },
+      ],
+      check: { type: 'discard', hand: '234m567p455678s11z', answer: '5s' },
+    },
+    {
+      body: '東場・南家。[[1123m3455p67789s4z]] から何を切る？',
+      explanation:
+        '[[1123m]] は [[11m]] の雀頭と [[23m]] の両面に、[[3455p]] は [[345p]] と [[5p]] に、[[67789s]] は [[789s]] と [[67s]] に分けられ、どれも面子や塔子に 1 枚くっついた形になっている。こうした形は受け入れを広げるので残し、孤立した [[4z]]（北）を切る。[[1m]][[4m]][[2p]][[5p]][[5s]][[8s]] の 19 枚で聴牌し、[[1m]] や [[5p]] を切る（16 枚）より広い。',
+      choices: [
+        { body: '[[4z]]', isCorrect: true },
+        { body: '[[1m]]', isCorrect: false },
+        { body: '[[5p]]', isCorrect: false },
+        { body: '[[7s]]', isCorrect: false },
+      ],
+      check: { type: 'discard', hand: '1123m3455p67789s4z', answer: '4z' },
+    },
+    {
+      body: '一向聴で、塔子が 1 つ多い。[[12m3478p456789s11z]] から何を切る？',
+      explanation:
+        '面子候補は [[12m]]（辺張）・[[34p]]・[[78p]]（どちらも両面）の 3 つで、面子 2 つと雀頭 [[11z]] を合わせると 1 つ余る。辺張は [[3m]] の 4 枚しか受け入れないので、外すなら辺張。[[1m]] を切ると [[2p]][[5p]][[6p]][[9p]] の 16 枚で聴牌し、両面を崩す（12 枚）より広い。[[2m]] を切っても同じ枚数になる。',
+      choices: [
+        { body: '[[1m]]', isCorrect: true },
+        { body: '[[3p]]', isCorrect: false },
+        { body: '[[8p]]', isCorrect: false },
+        { body: '[[1z]]', isCorrect: false },
+      ],
+      check: { type: 'discard', hand: '12m3478p456789s11z', answer: '1m' },
+    },
+    {
+      body: '一向聴。[[489m357p234567s11z]] から何を切る？',
+      explanation:
+        '面子は [[234s]][[567s]]、雀頭は [[11z]]。残りは [[89m]]（辺張）、[[357p]]（リャンカン）、孤立した [[4m]]。[[357p]] は [[4p]] でも [[6p]] でも面子になるので、[[4m]] を切れば [[7m]][[4p]][[6p]] の 12 枚で聴牌する。[[3p]] や [[7p]] を切ってリャンカンを嵌張にすると 8 枚、[[9m]] を切ると二向聴に後退する。',
+      choices: [
+        { body: '[[4m]]', isCorrect: true },
+        { body: '[[3p]]', isCorrect: false },
+        { body: '[[7p]]', isCorrect: false },
+        { body: '[[9m]]', isCorrect: false },
+      ],
+      check: { type: 'discard', hand: '489m357p234567s11z', answer: '4m' },
     },
   ],
 };
