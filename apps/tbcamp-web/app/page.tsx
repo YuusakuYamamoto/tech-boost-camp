@@ -1,142 +1,79 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { AnswerRequest, AnswerResult, QuizQuestion } from 'tbcamp-core';
+import type { CategorySummary } from 'tbcamp-core';
+import { Tiles } from './components/Tiles';
 import styles from './page.module.css';
 
-async function fetchRandomQuestion(): Promise<QuizQuestion> {
-  const res = await fetch('/api/questions/random', { cache: 'no-store' });
+async function fetchCategories(): Promise<CategorySummary[]> {
+  const res = await fetch('/api/categories', { cache: 'no-store' });
   if (!res.ok) {
-    throw new Error(`問題を取得できませんでした（HTTP ${res.status}）`);
+    throw new Error(`カテゴリを取得できませんでした（HTTP ${res.status}）`);
   }
   return res.json();
 }
 
-async function postAnswer(questionId: number, choiceId: number): Promise<AnswerResult> {
-  const body: AnswerRequest = { choiceId };
-  const res = await fetch(`/api/questions/${questionId}/answer`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    throw new Error(`回答を送信できませんでした（HTTP ${res.status}）`);
+/** track ごとにまとめる。API が返した順番を保つ */
+function groupByTrack(categories: CategorySummary[]): [string, CategorySummary[]][] {
+  const groups = new Map<string, CategorySummary[]>();
+  for (const category of categories) {
+    groups.set(category.track, [...(groups.get(category.track) ?? []), category]);
   }
-  return res.json();
+  return [...groups.entries()];
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : '通信に失敗しました';
-}
-
-export default function QuizPage() {
-  const [question, setQuestion] = useState<QuizQuestion | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [selectedChoiceId, setSelectedChoiceId] = useState<number | null>(null);
-  const [result, setResult] = useState<AnswerResult | null>(null);
-  const [answerError, setAnswerError] = useState<string | null>(null);
-  // 値を変えると問題を取り直す
-  const [loadCount, setLoadCount] = useState(0);
+export default function HomePage() {
+  const [categories, setCategories] = useState<CategorySummary[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let ignore = false;
-    fetchRandomQuestion().then(
-      (q) => {
-        if (!ignore) setQuestion(q);
+    fetchCategories().then(
+      (c) => {
+        if (!ignore) setCategories(c);
       },
-      (error: unknown) => {
-        if (!ignore) setLoadError(errorMessage(error));
+      (e: unknown) => {
+        if (!ignore) setError(e instanceof Error ? e.message : '通信に失敗しました');
       },
     );
     return () => {
       ignore = true;
     };
-  }, [loadCount]);
-
-  function loadNext() {
-    setQuestion(null);
-    setLoadError(null);
-    setSelectedChoiceId(null);
-    setResult(null);
-    setAnswerError(null);
-    setLoadCount((n) => n + 1);
-  }
-
-  async function answer(choiceId: number) {
-    if (!question) return;
-    setSelectedChoiceId(choiceId);
-    setAnswerError(null);
-    try {
-      setResult(await postAnswer(question.id, choiceId));
-    } catch (error) {
-      setAnswerError(errorMessage(error));
-      // 送信に失敗したときは選び直せるようにする
-      setSelectedChoiceId(null);
-    }
-  }
-
-  function choiceClassName(choiceId: number): string {
-    if (!result) return styles.choice;
-    if (choiceId === result.correctChoiceId) return `${styles.choice} ${styles.correct}`;
-    if (choiceId === selectedChoiceId) return `${styles.choice} ${styles.incorrect}`;
-    return styles.choice;
-  }
-
-  if (loadError) {
-    return (
-      <main className={styles.main}>
-        <p className={styles.error}>{loadError}</p>
-        <button type="button" className={styles.next} onClick={loadNext}>
-          もう一度読み込む
-        </button>
-      </main>
-    );
-  }
-
-  if (!question) {
-    return (
-      <main className={styles.main}>
-        <p className={styles.muted}>読み込み中…</p>
-      </main>
-    );
-  }
+  }, []);
 
   return (
     <main className={styles.main}>
-      <p className={styles.body}>{question.body}</p>
+      <header className={styles.header}>
+        <h1 className={styles.title}>tech-boost-camp</h1>
+        <p className={styles.lead}>
+          1 問ずつ解いて、解説で理解を深める。分野を選んで始めよう。
+        </p>
+      </header>
 
-      <ul className={styles.choices}>
-        {question.choices.map((choice) => (
-          <li key={choice.id}>
-            <button
-              type="button"
-              className={choiceClassName(choice.id)}
-              disabled={selectedChoiceId !== null}
-              onClick={() => answer(choice.id)}
-            >
-              {choice.body}
-              {result && choice.id === result.correctChoiceId && (
-                <span className={styles.badge}>正解</span>
-              )}
-            </button>
-          </li>
+      {error && <p className={styles.error}>{error}</p>}
+      {!error && !categories && <p className={styles.muted}>読み込み中…</p>}
+
+      {categories &&
+        groupByTrack(categories).map(([track, items]) => (
+          <section key={track} className={styles.track}>
+            <h2 className={styles.trackTitle}>
+              {track === '麻雀' && <Tiles notation="7z" />}
+              {track}
+            </h2>
+            <ul className={styles.cards}>
+              {items.map((category) => (
+                <li key={category.slug}>
+                  <Link href={`/quiz/${category.slug}`} className={styles.card}>
+                    <span className={styles.cardName}>{category.name}</span>
+                    <span className={styles.cardDescription}>{category.description}</span>
+                    <span className={styles.cardCount}>{category.questionCount} 問</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
-
-      {selectedChoiceId !== null && !result && <p className={styles.muted}>採点中…</p>}
-      {answerError && <p className={styles.error}>{answerError}</p>}
-
-      {result && (
-        <section className={styles.result}>
-          <p className={result.correct ? styles.verdictCorrect : styles.verdictIncorrect}>
-            {result.correct ? '正解' : '不正解'}
-          </p>
-          <p>{result.explanation}</p>
-          <button type="button" className={styles.next} onClick={loadNext}>
-            次の問題
-          </button>
-        </section>
-      )}
     </main>
   );
 }

@@ -1,97 +1,79 @@
 .main {
-  max-width: 40rem;
+  max-width: 48rem;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 2rem 1rem 3rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 2rem;
 }
 
-.body {
-  font-size: 1.125rem;
-}
-
-.choices {
-  list-style: none;
+.header {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.25rem;
 }
 
-.choice {
-  width: 100%;
-  padding: 0.75rem 1rem;
-  border: 2px solid var(--border);
-  border-radius: 0.5rem;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+.title {
+  font-size: 1.75rem;
 }
 
-.choice:disabled {
-  cursor: default;
-}
-
-.choice:not(:disabled):hover {
-  border-color: var(--muted);
-}
-
-.correct {
-  border-color: var(--correct);
-  background: var(--correct-bg);
-}
-
-.incorrect {
-  border-color: var(--incorrect);
-  background: var(--incorrect-bg);
-}
-
-.badge {
-  color: var(--correct);
-  font-weight: bold;
-  white-space: nowrap;
-}
-
-.result {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.verdictCorrect,
-.verdictIncorrect {
-  font-size: 1.5rem;
-  font-weight: bold;
-}
-
-.verdictCorrect {
-  color: var(--correct);
-}
-
-.verdictIncorrect {
-  color: var(--incorrect);
-}
-
-.next {
-  align-self: flex-start;
-  padding: 0.5rem 1.25rem;
-  border: none;
-  border-radius: 0.5rem;
-  background: var(--foreground);
-  color: var(--background);
-  font: inherit;
-  cursor: pointer;
-}
-
+.lead,
 .muted {
   color: var(--muted);
 }
 
 .error {
   color: var(--incorrect);
+}
+
+.track {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.trackTitle {
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.card {
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.card:hover {
+  border-color: var(--muted);
+}
+
+.cardName {
+  font-weight: bold;
+}
+
+.cardDescription {
+  font-size: 0.9rem;
+  color: var(--muted);
+  flex: 1;
+}
+
+.cardCount {
+  font-size: 0.8rem;
+  color: var(--muted);
 }

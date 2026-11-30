@@ -10,7 +10,8 @@
     "start": "nest start",
     "start:prod": "node dist/main",
     "format": "prettier --write \"src/**/*.ts\" \"prisma/**/*.ts\"",
-    "lint": "oxlint --type-aware src/ prisma/"
+    "lint": "oxlint --type-aware src/ prisma/",
+    "check:seed": "tsx prisma/check-seed.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

@@ -27,3 +27,16 @@ pnpm --filter tbcamp-api exec prisma db seed
 pnpm dev:api   # http://localhost:4000
 pnpm dev:web   # http://localhost:3000
 ```
+
+## 問題データの追加
+
+問題は `apps/tbcamp-api/prisma/seed-data/` にカテゴリごとに置いている（OCI は `oci.ts`、麻雀は `mahjong.ts`）。
+問題文・選択肢・解説の中に `[[123m456p]]` と書くと、web で牌の並びとして描画される
+（m=萬子, p=筒子, s=索子, z=字牌で 1-7 が 東南西北白發中）。
+
+麻雀の問題には `check` を付けると、何切るの最善打牌・待ち・点数を計算して正解と照合できる。
+seed を流す前に検証する。
+
+```bash
+pnpm --filter tbcamp-api check:seed
+```

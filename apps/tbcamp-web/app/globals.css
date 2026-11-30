@@ -7,6 +7,15 @@
   --correct-bg: #dcfce7;
   --incorrect: #b91c1c;
   --incorrect-bg: #fee2e2;
+  --surface: #f9fafb;
+  /* 牌は実物に合わせ、ダークモードでも象牙色の面にする */
+  --tile-face: #fdfbf3;
+  --tile-edge: #c9c2ad;
+  --tile-back: #3f8f6a;
+  --tile-ink: #1f1f1f;
+  --tile-red: #c0262d;
+  --tile-blue: #1d4f9c;
+  --tile-green: #17703f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,6 +28,8 @@
     --correct-bg: #052e16;
     --incorrect: #f87171;
     --incorrect-bg: #450a0a;
+    --surface: #161616;
+    --tile-edge: #8a8473;
   }
 
   html {
